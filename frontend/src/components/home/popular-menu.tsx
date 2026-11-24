@@ -1,6 +1,6 @@
 import Link from "next/link";
 import FoodCard from "@/components/ui/food-card";
-import { menuItems } from "@/data/menu";
+import { catalog } from "@/data/menu";
 
 export default function PopularMenu() {
   return (
@@ -10,7 +10,7 @@ export default function PopularMenu() {
         <Link href="/menu" className="text-sm font-bold text-orange-400 hover:text-orange-300">View all →</Link>
       </div>
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
-        {menuItems.slice(0, 5).map((food) => <FoodCard key={food.id} food={food} />)}
+        {catalog.items.filter(food => catalog.featuredIds.includes(food.id)).map(food => <FoodCard key={food.id} food={food} />)}
       </div>
     </section>
   );

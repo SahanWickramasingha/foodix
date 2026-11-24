@@ -48,4 +48,8 @@ Create API service modules later for:
 - Offers / promo validation
 - Payments
 
-The current frontend uses local sample data and browser-persisted cart state so the UI can be developed independently from Spring Boot.
+Edit `src/data/menu.ts` to set Foodix demo prices (`priceMinor`, 100 per LKR), availability, featured items and delivery fee. Keep IDs stable. The menu, offers, cart and checkout use this catalog. A null delivery fee means pending confirmation. Checkout is a preview until the order API is connected.
+
+The item-level audit in `../docs/menu-benchmark.csv` maps the [reference ordering page](https://landofkingscafe.com/order-online/) to Foodix IDs. It contains 125 listings across 21 categories. Benchmark prices are whole LKR. All seed prices match the benchmark pending seller approval, including the LKR 65 egg roll.
+
+Foodix groups the dishes into 15 browsing sections in `src/data/menu.ts`. Card images are local WebP assets under `public/images/menu/`, named by item ID. See `../docs/menu-photos.csv` for the source of each image and `public/images/menu/credits.html` for published attributions.

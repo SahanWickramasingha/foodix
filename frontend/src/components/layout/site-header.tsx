@@ -18,6 +18,8 @@ export default function SiteHeader() {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
   const items = useCartStore((s) => s.items);
+  const notice = useCartStore((s) => s.notice);
+  const dismissNotice = useCartStore((s) => s.dismissNotice);
   const count = useMemo(() => items.reduce((sum, line) => sum + line.quantity, 0), [items]);
 
   return (
@@ -61,6 +63,9 @@ export default function SiteHeader() {
         </div>
       </div>
 
+      {notice && <div role="status" className="container-shell flex items-center justify-between gap-4 py-2 text-sm">
+        {notice}<button onClick={dismissNotice} className="text-orange-400 underline">Dismiss</button>
+      </div>}
       {open && (
         <div className="border-t border-white/5 bg-[#080808] lg:hidden">
           <div className="container-shell grid gap-1 py-3">

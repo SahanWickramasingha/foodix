@@ -3,8 +3,11 @@
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
 import { CartLine, FoodItem } from "@/types/food";
+import { catalog } from "@/data/menu";
 
 type CartState = {
+  notice: string;
+  dismissNotice: () => void;
   items: CartLine[];
   addItem: (food: FoodItem) => void;
   removeItem: (id: number) => void;
@@ -13,12 +16,39 @@ type CartState = {
   clear: () => void;
 };
 
+type SavedCart = { items: CartLine[]; notice: string; restaurantId: string };
+
+function restoreCart(saved: unknown, legacy = false): SavedCart {
+  const cart = saved as Partial<SavedCart> | undefined;
+  const items: CartLine[] = [];
+  let removed = false;
+  let repriced = false;
+  for (const line of Array.isArray(cart?.items) ? cart.items : []) {
+    const previous = line?.food;
+    const biryani = legacy && previous?.id === 3 && previous.name === "Chicken Biryani";
+    const id = biryani ? 1021 : previous?.id;
+    const belongs = legacy ? biryani : cart?.restaurantId === catalog.restaurantId;
+    const food = belongs && catalog.items.find(item => item.id === id && item.available);
+    if (!food || !Number.isSafeInteger(line.quantity) || line.quantity < 1) {
+      removed = true;
+      continue;
+    }
+    repriced ||= previous.priceMinor !== food.priceMinor;
+    items.push({ food, quantity: line.quantity });
+  }
+  const updates = [removed && "Items no longer on the menu were removed.", repriced && "Cart prices were updated."];
+  return { items, restaurantId: catalog.restaurantId, notice: updates.filter(Boolean).join(" ") || (typeof cart?.notice === "string" ? cart.notice : "") };
+}
+
 export const useCartStore = create<CartState>()(
   persist(
     (set) => ({
       items: [],
+      notice: "",
+      dismissNotice: () => set({ notice: "" }),
       addItem: (food) =>
         set((state) => {
+          if (!food.available) return state;
           const existing = state.items.find((line) => line.food.id === food.id);
           if (existing) {
             return {
@@ -46,6 +76,12 @@ export const useCartStore = create<CartState>()(
         })),
       clear: () => set({ items: [] }),
     }),
-    { name: "foodix-cart" },
+    {
+      name: "foodix-cart",
+      version: 1,
+      partialize: ({ items, notice }): SavedCart => ({ items, notice, restaurantId: catalog.restaurantId }),
+      migrate: (saved, version) => restoreCart(saved, version === 0),
+      merge: (saved, current) => ({ ...current, ...restoreCart(saved) }),
+    },
   ),
 );

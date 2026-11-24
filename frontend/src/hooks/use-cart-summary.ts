@@ -1,13 +1,11 @@
 "use client";
 
-import { useMemo } from "react";
+import { catalog } from "@/data/menu";
 import { useCartStore } from "@/store/cart-store";
 
 export function useCartSummary() {
-  const items = useCartStore((state) => state.items);
-  return useMemo(() => {
-    const subtotal = items.reduce((sum, line) => sum + line.food.price * line.quantity, 0);
-    const count = items.reduce((sum, line) => sum + line.quantity, 0);
-    return { items, subtotal, count };
-  }, [items]);
+  const items = useCartStore(state => state.items);
+  const subtotal = items.reduce((sum, line) => sum + line.quantity * line.food.priceMinor, 0);
+  const delivery = catalog.deliveryFeeMinor;
+  return { items, subtotal, delivery, total: delivery === null ? null : subtotal + delivery };
 }

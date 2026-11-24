@@ -1,23 +1,105 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { ChevronDown, Search } from "lucide-react";
 import FoodCard from "@/components/ui/food-card";
-import { categories, menuItems } from "@/data/menu";
+import { catalog } from "@/data/menu";
+import styles from "./menu-browser.module.css";
+
+const sections = catalog.categories.map(name => ({
+  name,
+  id: name.toLowerCase().replace(/[^a-z0-9]+/g, "-"),
+  items: catalog.items.filter(food => food.category === name),
+}));
 
 export default function MenuBrowser() {
-  const [selected, setSelected] = useState<(typeof categories)[number]>("All");
-  const filtered = useMemo(() => selected === "All" ? menuItems : menuItems.filter((item) => item.category === selected), [selected]);
+  const [query, setQuery] = useState("");
+  const [active, setActive] = useState(sections[0]?.id ?? "");
+  const page = useRef<HTMLDivElement>(null);
+  const controls = useRef<HTMLDivElement>(null);
+  const search = query.trim().toLowerCase();
+  const matches = sections.map(section => ({
+    ...section, items: section.items.filter(item => item.name.toLowerCase().includes(search)),
+  })).filter(section => section.items.length);
+  const count = matches.reduce((total, section) => total + section.items.length, 0);
 
-  return (
-    <div>
-      <div className="flex flex-wrap justify-center gap-2">
-        {categories.map((category) => (
-          <button key={category} onClick={() => setSelected(category)} className={`rounded-full px-4 py-2 text-sm font-bold transition ${selected === category ? "bg-orange-500 text-black" : "border border-zinc-300 bg-white text-zinc-700 hover:border-orange-400 hover:text-orange-600"}`}>{category}</button>
-        ))}
+  useEffect(() => {
+    const header = document.querySelector("header");
+    const toolbar = controls.current;
+    const root = page.current;
+    if (!header || !toolbar || !root) return;
+    const headings = Array.from(root.querySelectorAll<HTMLElement>("h2[id]"));
+    let offset = 0;
+    let frame = 0;
+    function updateActive() {
+      frame = 0;
+      const current = headings.filter(heading => heading.getBoundingClientRect().top <= offset + 4).pop();
+      setActive(current?.id ?? headings[0]?.id ?? "");
+    }
+    function schedule() {
+      if (!frame) frame = requestAnimationFrame(updateActive);
+    }
+    function measure() {
+      if (!header || !toolbar || !root) return;
+      const height = header.getBoundingClientRect().height;
+      const mobile = getComputedStyle(toolbar).position === "sticky";
+      offset = height + (mobile ? toolbar.offsetHeight : 0) + 12;
+      root.style.setProperty("--header-height", height + "px");
+      root.style.setProperty("--jump-offset", offset + "px");
+      schedule();
+    }
+    const observer = new ResizeObserver(measure);
+    observer.observe(header);
+    observer.observe(toolbar);
+    measure();
+    window.addEventListener("scroll", schedule, { passive: true });
+    return () => {
+      observer.disconnect();
+      cancelAnimationFrame(frame);
+      window.removeEventListener("scroll", schedule);
+    };
+  }, [search]);
+
+  return <div className={styles.page} ref={page}>
+    <div className={styles.shell}>
+      <div className={styles.intro}>
+        <h1>Foodix Menu</h1>
+        <span role="status">{count} {count === 1 ? "dish" : "dishes"}</span>
       </div>
-      <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 xl:gap-5">
-        {filtered.map((food) => <FoodCard key={food.id} food={food} light />)}
+      <div className={styles.controls} ref={controls}>
+        <label className={styles.field}>Search dishes
+          <span className={styles.inputWrap}><Search size={17} aria-hidden="true" />
+            <input type="search" placeholder="Search by dish name" value={query} onChange={e => setQuery(e.target.value)} />
+          </span>
+        </label>
+        <label className={styles.jump}>Jump to category
+          <span className={styles.selectWrap}>
+            <select disabled={!matches.length} value={matches.some(s => s.id === active) ? active : matches[0]?.id ?? ""}
+              onChange={e => { window.location.hash = e.target.value; document.getElementById(e.target.value)?.focus({ preventScroll: true }); }}>
+              {!matches.length && <option value="">No matches</option>}
+              {matches.map(s => <option key={s.id} value={s.id}>{s.name}</option>)}
+            </select>
+            <ChevronDown size={16} aria-hidden="true" />
+          </span>
+        </label>
+      </div>
+      {matches.length > 0 && <nav aria-label="Menu categories" className={styles.sidebar}>
+        <h2>Categories</h2>
+        {matches.map(s => <a key={s.id} href={`#${s.id}`} aria-current={active === s.id ? "location" : undefined}>
+          <span>{s.name}</span><small>{s.items.length}</small>
+        </a>)}
+      </nav>}
+      <div className={styles.sections}>
+        {matches.map(section => <section aria-labelledby={section.id} key={section.id}>
+          <div className={styles.sectionHeading}><h2 id={section.id} tabIndex={-1}>{section.name}</h2></div>
+          <div className={styles.cards}>{section.items.map((food, index) =>
+            <FoodCard key={food.id} food={food} light eager={section === matches[0] && index === 0} />
+          )}</div>
+        </section>)}
+        {!count && <div className={styles.empty}><h2>No matching dishes</h2>
+          <p>Try a different dish name.</p><button onClick={() => setQuery("")}>Clear search</button>
+        </div>}
       </div>
     </div>
-  );
+  </div>;
 }
