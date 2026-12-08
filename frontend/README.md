@@ -52,4 +52,4 @@ Edit `src/data/menu.ts` to set Foodix demo prices (`priceMinor`, 100 per LKR), a
 
 The item-level audit in `../docs/menu-benchmark.csv` maps the [reference ordering page](https://landofkingscafe.com/order-online/) to Foodix IDs. It contains 125 listings across 21 categories. Benchmark prices are whole LKR. All seed prices match the benchmark pending seller approval, including the LKR 65 egg roll.
 
-Foodix groups the dishes into 15 browsing sections in `src/data/menu.ts`. Card images are local WebP assets under `public/images/menu/`, named by item ID. See `../docs/menu-photos.csv` for the source of each image and `public/images/menu/credits.html` for published attributions.
+Foodix groups the dishes into 15 browsing sections in `src/data/menu.ts`. Each dish has a locally stored Foodix-generated WebP photograph in `public/images/menu/`, named by permanent item ID. The photo register in `../docs/menu-photos.csv` records the dish and generation prompt for each image.

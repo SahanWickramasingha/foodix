@@ -63,20 +63,30 @@ export default function MenuBrowser() {
   return <div className={styles.page} ref={page}>
     <div className={styles.shell}>
       <div className={styles.intro}>
-        <h1>Foodix Menu</h1>
+        <h1>Food<span>ix</span> Menu</h1>
         <span role="status">{count} {count === 1 ? "dish" : "dishes"}</span>
       </div>
       <div className={styles.controls} ref={controls}>
         <label className={styles.field}>Search dishes
           <span className={styles.inputWrap}><Search size={17} aria-hidden="true" />
-            <input type="search" placeholder="Search by dish name" value={query} onChange={e => setQuery(e.target.value)} />
+            <input type="search" placeholder="Search by dish name" value={query} onChange={e => {
+              setQuery(e.target.value);
+              if (page.current && page.current.getBoundingClientRect().top < 0) {
+                window.scrollTo({ top: 0, behavior: "instant" });
+              }
+            }} />
           </span>
         </label>
         <label className={styles.jump}>Jump to category
           <span className={styles.selectWrap}>
-            <select disabled={!matches.length} value={matches.some(s => s.id === active) ? active : matches[0]?.id ?? ""}
-              onChange={e => { window.location.hash = e.target.value; document.getElementById(e.target.value)?.focus({ preventScroll: true }); }}>
-              {!matches.length && <option value="">No matches</option>}
+            <select disabled={!matches.length} value="" onChange={e => {
+              const heading = document.getElementById(e.target.value);
+              if (!heading) return;
+              window.location.hash = heading.id;
+              heading.focus({ preventScroll: true });
+              heading.scrollIntoView({ block: "start" });
+            }}>
+              <option value="" disabled>{matches.length ? "Choose category" : "No matches"}</option>
               {matches.map(s => <option key={s.id} value={s.id}>{s.name}</option>)}
             </select>
             <ChevronDown size={16} aria-hidden="true" />
@@ -91,7 +101,9 @@ export default function MenuBrowser() {
       </nav>}
       <div className={styles.sections}>
         {matches.map(section => <section aria-labelledby={section.id} key={section.id}>
-          <div className={styles.sectionHeading}><h2 id={section.id} tabIndex={-1}>{section.name}</h2></div>
+          <div className={styles.sectionHeading}><h2 id={section.id} tabIndex={-1}>{section.name}</h2>
+            <span>{section.items.length} {section.items.length === 1 ? "dish" : "dishes"}</span>
+          </div>
           <div className={styles.cards}>{section.items.map((food, index) =>
             <FoodCard key={food.id} food={food} light eager={section === matches[0] && index === 0} />
           )}</div>

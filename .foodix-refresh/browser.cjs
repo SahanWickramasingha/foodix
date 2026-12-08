@@ -26,7 +26,10 @@ for(const [width,height,cols] of [[375,812,1],[1100,800,3],[1440,960,4],[412,915
  if(width===375||width===1100)continue;
  assert.equal(await run("document.querySelectorAll('section[aria-labelledby]').length"),15);
  const hashes=await run("Array.from(document.querySelectorAll('nav[aria-label=\"Menu categories\"] a'),a=>a.hash)");
- await until("Array.from(document.querySelectorAll('article img')).slice(0,4).filter(x=>x.getBoundingClientRect().top<innerHeight).every(x=>x.complete&&x.naturalWidth>0)");
+ await run("window.scrollTo({top:0,behavior:'instant'})");
+ await run("Promise.all([...document.querySelectorAll('article img')].filter(img=>img.getBoundingClientRect().top<innerHeight).map(img=>img.decode()))");
+ await run("new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)))");
+ await sleep(400);
  const shot=(await send('Page.captureScreenshot',{format:'png'})).data;fs.mkdirSync('docs/screenshots',{recursive:true});fs.writeFileSync('docs/screenshots/menu-'+(mobile?'mobile':'desktop')+'.png',Buffer.from(shot,'base64'));
  await run("document.documentElement.style.scrollBehavior='auto'");
  for(const hash of hashes){
