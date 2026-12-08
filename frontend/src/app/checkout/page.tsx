@@ -10,7 +10,7 @@ export default function CheckoutPage() {
   return <section className="container-shell py-12">
     <div className="glass-panel mx-auto max-w-2xl rounded-3xl p-6">
       <h1 className="text-3xl font-black">Checkout preview</h1>
-      <p className="my-4 text-zinc-400">Demo checkout. Order placement and payment are unavailable.</p>
+      <p className="my-4 text-zinc-400">Demo checkout for cash on pickup. Order placement is unavailable.</p>
       {items.length ? <>
         <ul className="space-y-3">{items.map(({ food, quantity }) =>
           <li key={food.id} className="flex justify-between gap-4"><span>{quantity} × {food.name}</span><strong>{formatPrice(food.priceMinor * quantity)}</strong></li>

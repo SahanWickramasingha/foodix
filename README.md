@@ -5,11 +5,11 @@ This ZIP is organized as an industry-style split workspace:
 ```text
 foodix/
 ├── frontend/          # Next.js + TypeScript + Tailwind CSS
-├── backend/           # Spring Boot package scaffold for later implementation
+├── backend/           # Spring Boot API and health endpoint
 └── design-reference/  # Original UI reference supplied for the project
 ```
 
-Start with `frontend/README.md`.
+See [frontend setup and pilot settings](frontend/README.md) and [backend setup](backend/README.md).
 
 
 ## UI update
