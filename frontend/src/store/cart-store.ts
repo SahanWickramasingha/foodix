@@ -5,6 +5,8 @@ import { persist } from "zustand/middleware";
 import { CartLine, FoodItem } from "@/types/food";
 import { catalog } from "@/data/menu";
 
+let currentMenu: FoodItem[] = [];
+
 type CartState = {
   notice: string;
   dismissNotice: () => void;
@@ -28,7 +30,7 @@ function restoreCart(saved: unknown, legacy = false): SavedCart {
     const biryani = legacy && previous?.id === 3 && previous.name === "Chicken Biryani";
     const id = biryani ? 1021 : previous?.id;
     const belongs = legacy ? biryani : cart?.restaurantId === catalog.restaurantId;
-    const food = belongs && catalog.items.find(item => item.id === id && item.available);
+    const food = belongs && currentMenu.find(item => item.id === id && item.available);
     if (!food || !Number.isSafeInteger(line.quantity) || line.quantity < 1) {
       removed = true;
       continue;
@@ -79,9 +81,17 @@ export const useCartStore = create<CartState>()(
     {
       name: "foodix-cart",
       version: 1,
+      skipHydration: true,
       partialize: ({ items, notice }): SavedCart => ({ items, notice, restaurantId: catalog.restaurantId }),
       migrate: (saved, version) => restoreCart(saved, version === 0),
       merge: (saved, current) => ({ ...current, ...restoreCart(saved) }),
     },
   ),
 );
+
+export function reconcileCatalog(foods: FoodItem[]) {
+  currentMenu = foods;
+  if (!useCartStore.persist.hasHydrated()) useCartStore.persist.rehydrate();
+  const { items, notice } = useCartStore.getState();
+  useCartStore.setState(restoreCart({ items, notice, restaurantId: catalog.restaurantId }));
+}

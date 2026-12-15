@@ -6,13 +6,15 @@ import FoodCard from "@/components/ui/food-card";
 import { catalog } from "@/data/menu";
 import styles from "./menu-browser.module.css";
 
-const sections = catalog.categories.map(name => ({
-  name,
-  id: name.toLowerCase().replace(/[^a-z0-9]+/g, "-"),
-  items: catalog.items.filter(food => food.category === name),
-}));
+import { useLiveFoods } from "./live-catalog";
 
 export default function MenuBrowser() {
+  const { foods, message } = useLiveFoods();
+  const sections = catalog.categories.map(name => ({
+    name,
+    id: name.toLowerCase().replace(/[^a-z0-9]+/g, "-"),
+    items: foods.filter(food => food.category === name),
+  }));
   const [query, setQuery] = useState("");
   const [active, setActive] = useState(sections[0]?.id ?? "");
   const page = useRef<HTMLDivElement>(null);
@@ -58,7 +60,7 @@ export default function MenuBrowser() {
       cancelAnimationFrame(frame);
       window.removeEventListener("scroll", schedule);
     };
-  }, [search]);
+  }, [search, foods]);
 
   return <div className={styles.page} ref={page}>
     <div className={styles.shell}>
@@ -108,7 +110,8 @@ export default function MenuBrowser() {
             <FoodCard key={food.id} food={food} light eager={section === matches[0] && index === 0} />
           )}</div>
         </section>)}
-        {!count && <div className={styles.empty}><h2>No matching dishes</h2>
+        {message && <p role="status">{message}</p>}
+        {!message && !count && <div className={styles.empty}><h2>No matching dishes</h2>
           <p>Try a different dish name.</p><button onClick={() => setQuery("")}>Clear search</button>
         </div>}
       </div>

@@ -8,6 +8,7 @@
 /frontend/.env.*.local
 
 /backend/target/
+/backend/.local/
 /backend/build/
 
 *.log

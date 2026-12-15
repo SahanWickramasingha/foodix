@@ -1,8 +1,12 @@
+"use client";
+
 import Link from "next/link";
 import FoodCard from "@/components/ui/food-card";
-import { catalog } from "@/data/menu";
+import { catalog as seed } from "@/data/menu";
+import { useLiveFoods } from "@/components/menu/live-catalog";
 
 export default function PopularMenu() {
+  const catalog = { ...seed, items: useLiveFoods().foods };
   return (
     <section className="container-shell mt-10 sm:mt-12">
       <div className="mb-5 flex items-end justify-between gap-4">

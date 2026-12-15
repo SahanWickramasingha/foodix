@@ -1,8 +1,12 @@
+"use client";
+
 import Link from "next/link";
-import { catalog } from "@/data/menu";
+import { catalog as seed } from "@/data/menu";
+import { useLiveFoods } from "@/components/menu/live-catalog";
 import { formatPrice } from "@/lib/format";
 
 export default function SpecialOffer() {
+  const catalog = { ...seed, items: useLiveFoods().foods };
   const combo = catalog.items.find(item => item.category === catalog.comboCategory && item.available);
   if (!combo) return null;
   return <section className="container-shell mt-8">

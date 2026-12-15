@@ -1,0 +1,13 @@
+.staff { max-width: 52rem; padding-block: 2rem; }
+.staff h1 { font-size: 2rem; font-weight: 800; }
+.staff h2 { font-size: 1.45rem; font-weight: 700; }
+.staff h3 { font-weight: 700; }
+.staff-panel { margin-block: 1rem; border: 1px solid #444; background: #141414; border-radius: 1rem; padding: clamp(1rem, 3vw, 2rem); }
+.staff-panel, .staff-panel form, .staff-panel fieldset { display: grid; gap: 1rem; }
+.staff label { display: block; font-weight: 600; }
+.staff input:not([type=checkbox]), .staff textarea, .staff select { width: 100%; margin-top: .25rem; padding: .65rem; background: #080808; border: 1px solid #777; border-radius: .5rem; }
+.staff button { justify-self: start; padding: .55rem 1rem; min-height: 44px; border-radius: .55rem; background: #fa923c; color: #141414; font-weight: 700; }
+.staff button:disabled { opacity: .55; }
+.staff fieldset, .staff-order { padding: 1rem; border: 1px solid #444; border-radius: .5rem; }
+.staff-order { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 1rem; }
+.staff input[type=checkbox] { width: 1.1rem; height: 1.1rem; vertical-align: middle; }

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import "./globals.css";
 import SiteHeader from "@/components/layout/site-header";
+import { LiveCatalog } from "@/components/menu/live-catalog";
 import SiteFooter from "@/components/layout/site-footer";
 
 export const metadata: Metadata = {
@@ -12,9 +13,11 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
   return (
     <html lang="en">
       <body>
-        <SiteHeader />
-        <main>{children}</main>
-        <SiteFooter />
+        <LiveCatalog>
+          <SiteHeader />
+          <main>{children}</main>
+          <SiteFooter />
+        </LiveCatalog>
       </body>
     </html>
   );
