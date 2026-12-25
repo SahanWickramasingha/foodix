@@ -25,6 +25,7 @@ public class StaffSecurity {
     SecurityFilterChain endpoints(HttpSecurity http) throws Exception {
         return http.authorizeHttpRequests(auth -> auth
                 .requestMatchers("/api/v1/health", "/api/v1/foods", "/api/v1/csrf").permitAll()
+                .requestMatchers("/api/v1/checkout/**").permitAll()
                 .requestMatchers("/api/v1/owner/**").hasRole("OWNER")
                 .requestMatchers("/api/v1/kitchen/**").hasRole("KITCHEN")
                 .requestMatchers("/api/v1/staff/**").hasAnyRole("OWNER", "KITCHEN")

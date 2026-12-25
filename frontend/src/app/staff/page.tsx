@@ -1,14 +1,14 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Order, Staff, staffApi } from "@/services/staff";
+import { Order, Staff, staffApi, nextStatus } from "@/services/staff";
 import { formatPrice } from "@/lib/format";
 import OwnerControls from "./owner-controls";
 import "./staff.css";
 
 export default function StaffPage() {
   const [staff, setStaff] = useState<Staff>();
-  const [orders, setOrders] = useState<Order[]>([]);
+  const [orders, setOrders] = useState<Order[]>();
   const [message, report] = useState("");
   const [saving, setSaving] = useState(false);
   async function refresh() {
@@ -39,11 +39,15 @@ export default function StaffPage() {
     </header>
     <section className="staff-panel">
       <div className="flex items-center justify-between"><h2>Orders</h2><button onClick={refresh}>Refresh</button></div>
-      {orders.length === 0 && <p>No orders.</p>}
-      {orders.map(order => <article className="staff-order" key={order.id}>
-        <div><strong>{order.reference}</strong><p>{order.items}</p><p>{formatPrice(order.totalMinor)}</p></div>
+      {!orders && !message && <p>Loading orders…</p>}
+      {orders?.length === 0 && !message && <p>No orders.</p>}
+      {orders?.map(order => <article className="staff-order" key={order.id}>
+        <div><strong>{order.reference}</strong><p>{order.items}</p><p>{formatPrice(order.totalMinor)}</p>
+          {order.address && <><p>{order.address}, {order.area}</p><p>{order.phone}</p><p>Cash {order.cashStatus.toLowerCase()}</p></>}
+          {!kitchen && order.address && order.cashStatus==="UNCOLLECTED" && <button onClick={()=>staffApi.collectCash(order.id).then(refresh).catch(err=>report(err.message))}>Record cash collected</button>}
+        </div>
         <div><p>{order.status}</p>{kitchen && order.status !== "COMPLETED" && <button disabled={saving} onClick={() => advance(order)}>
-          {order.status === "NEW" ? "Accept order" : "Complete order"}
+          Mark {nextStatus[order.status].replaceAll("_", " ").toLowerCase()}
         </button>}</div>
       </article>)}
       <p role="status">{message}</p>

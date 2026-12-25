@@ -1,9 +1,17 @@
 # Foodix backend
 
-Start the Spring Boot API from this directory with JDK 17+ and Maven 3.9.
+Install JDK 17+, Maven 3.9 and PostgreSQL with its Windows command-line tools. From the project root run:
 
-```sh
-mvn spring-boot:run "-Dspring-boot.run.arguments=--server.address=127.0.0.1"
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File .\backend\dev.ps1
 ```
 
-Open `http://127.0.0.1:8080/api/v1/health`. A running application returns HTTP 200 and `{"status":"UP"}`. PostgreSQL, migrations, menu access, order persistence and kitchen operations are pending.
+The API health endpoint is http://127.0.0.1:8081/api/v1/health. Local database files and generated development credentials are stored in backend/.local. Leave this terminal running while using the storefront.
+
+Run the integration suite with:
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File .\backend\dev.ps1 -Verify
+```
+
+Verification creates a fresh database in the local PostgreSQL cluster, applies the migrations, exercises the API and removes that database. The dev profile creates local test accounts and fixture orders. For a seller deployment, provision staff credentials and restaurant settings separately.

@@ -31,8 +31,18 @@ $env:FOODIX_KITCHEN_PASSWORD = Get-Content "$localDir/kitchen.password" -Raw
 $env:FOODIX_SECOND_OWNER_PASSWORD = Get-Content "$localDir/second-owner.password" -Raw
 $env:SPRING_PROFILES_ACTIVE = 'dev'
 if ($Verify) {
-    & $maven -B -ntp -f "$PSScriptRoot/pom.xml" verify
-    exit $LASTEXITCODE
+    $testDatabase = 'foodix_verify_' + [Guid]::NewGuid().ToString('N')
+    $env:PGPASSWORD = $env:FOODIX_DB_PASSWORD
+    & (Join-Path $bin 'createdb.exe') -h 127.0.0.1 -p $DatabasePort -U foodix $testDatabase
+    if ($LASTEXITCODE) { throw 'Could not create verification database' }
+    try {
+        $env:FOODIX_DB_URL = "jdbc:postgresql://127.0.0.1:$DatabasePort/$testDatabase"
+        & $maven -B -ntp -f "$PSScriptRoot/pom.xml" verify
+        $verifyResult = $LASTEXITCODE
+    } finally {
+        & (Join-Path $bin 'dropdb.exe') -h 127.0.0.1 -p $DatabasePort -U foodix $testDatabase
+    }
+    exit $verifyResult
 }
 & $maven -B -ntp -f "$PSScriptRoot/pom.xml" spring-boot:run "-Dspring-boot.run.arguments=--server.address=127.0.0.1 --server.port=$Port"
 exit $LASTEXITCODE

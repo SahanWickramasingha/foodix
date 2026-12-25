@@ -26,6 +26,13 @@ public class DevelopmentFixtures implements ApplicationRunner {
     @Transactional
     public void run(ApplicationArguments args) {
         db.update("insert into restaurant(id) values ('second-demo') on conflict do nothing");
+        db.update("""
+            update restaurant set settings=settings || cast(? as jsonb) where id='foodix'
+            and settings='{"openingHours":"","pickupAddress":"","pickupEnabled":false,"prepMinutes":0,"deliveryAreas":[]}'::jsonb
+            """, """
+            {"openingHours":"00:00-00:00","contact":"DEV ONLY - Foodix test kitchen","minimumMinor":10000,
+             "deliveryAreas":[{"name":"DEV ONLY - Colombo","feeMinor":15000}]}
+            """);
         account("owner", "foodix", "OWNER", "FOODIX_OWNER_PASSWORD");
         account("kitchen", "foodix", "KITCHEN", "FOODIX_KITCHEN_PASSWORD");
         account("second-owner", "second-demo", "OWNER", "FOODIX_SECOND_OWNER_PASSWORD");

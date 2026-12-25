@@ -2,10 +2,13 @@ import type { FoodItem } from "@/types/food";
 
 export type Staff = { restaurantId: string; role: "OWNER" | "KITCHEN" };
 export type Settings = {
+  contact: string; minimumMinor: number;
   openingHours: string; pickupAddress: string; pickupEnabled: boolean; prepMinutes: number;
   deliveryAreas: { name: string; feeMinor: number }[];
 };
-export type Order = { id: number; reference: string; status: "NEW" | "ACCEPTED" | "COMPLETED"; items: string; totalMinor: number };
+export const nextStatus = { NEW: "ACCEPTED", ACCEPTED: "PREPARING", PREPARING: "READY", READY: "OUT_FOR_DELIVERY", OUT_FOR_DELIVERY: "COMPLETED" } as const;
+export type Order = { id: number; reference: string; status: keyof typeof nextStatus | "COMPLETED"; items: string; totalMinor: number;
+  cashStatus:string; address?:string; phone?:string; area?:string };
 
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
   const response = await fetch("/api/v1/" + path, { cache: "no-store", ...init });
@@ -36,7 +39,11 @@ export const staffApi = {
   dishes: () => request<FoodItem[]>("owner/dishes"),
   settings: () => request<Settings>("owner/settings"),
   saveSettings: (settings: Settings) => write("owner/settings", "PUT", settings),
-  saveDish: (id: number, priceMinor: number, available: boolean) => write("owner/dishes/" + id, "PUT", { priceMinor, available }),
+  saveDish: (id: number, priceMinor: number, available: boolean, name: string, category: string) => write("owner/dishes/" + id, "PUT", { priceMinor, available, name, category }),
   orders: () => request<Order[]>("staff/orders"),
-  advance: (order: Order) => write("kitchen/orders/" + order.id, "PUT", {status: order.status === "NEW" ? "ACCEPTED" : "COMPLETED"}),
+  addDish: (name:string,category:string,priceMinor:number,imageDishId:number) =>
+    write("owner/dishes","POST",{name,category,priceMinor,imageDishId}),
+  renameCategory: (previous:string,name:string) => write("owner/categories","PUT",{previous,name}),
+  collectCash: (id:number) => write("owner/orders/"+id+"/cash","PUT"),
+  advance: (order: Order) => order.status !== "COMPLETED" && write("kitchen/orders/" + order.id, "PUT", {status: nextStatus[order.status]}),
 };

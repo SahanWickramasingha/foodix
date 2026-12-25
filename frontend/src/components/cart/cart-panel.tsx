@@ -24,7 +24,7 @@ export default function CartPanel() {
         </li>
       )}</ul>
       <PriceSummary />
-      <Link href="/checkout" className="mt-6 block rounded-xl bg-orange-500 p-3 text-center font-bold text-black">Preview checkout</Link>
+      <Link href="/checkout" className="mt-6 block rounded-xl bg-orange-500 p-3 text-center font-bold text-black">Checkout</Link>
     </> : <p>Your cart is empty.</p>}
     <Link href="/menu" className="mt-4 inline-block text-orange-400 underline">Browse menu</Link>
   </div>;

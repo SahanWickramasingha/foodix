@@ -1,0 +1,1 @@
+CREATE SEQUENCE owner_dish_id START WITH 100000;

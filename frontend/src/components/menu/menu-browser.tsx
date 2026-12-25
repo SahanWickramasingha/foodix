@@ -10,7 +10,8 @@ import { useLiveFoods } from "./live-catalog";
 
 export default function MenuBrowser() {
   const { foods, message } = useLiveFoods();
-  const sections = catalog.categories.map(name => ({
+  const categories = Array.from(new Set([...catalog.categories, ...foods.map(food => food.category)]));
+  const sections = categories.map(name => ({
     name,
     id: name.toLowerCase().replace(/[^a-z0-9]+/g, "-"),
     items: foods.filter(food => food.category === name),
