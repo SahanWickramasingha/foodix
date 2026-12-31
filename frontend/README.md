@@ -11,6 +11,21 @@ Open http://localhost:3000/menu. The default API origin is http://127.0.0.1:8081
 
 The backend supplies current prices, availability, categories and delivery settings. The original catalog and its 125 local WebP images retain stable dish IDs. The photo register is in ../docs/menu-photos.csv.
 
+## Vercel deployment
+
+Import `SahanWickramasingha/foodix` with these project settings:
+
+- Root Directory: `frontend`
+- Framework Preset: `Next.js`
+- Build Command: `npm run build` (framework default)
+- Install Command: `npm install` (framework default; uses `package-lock.json`)
+- Output Directory: Next.js default (`.next`); leave the override disabled
+- Production Branch: `main`
+
+Set `FOODIX_API_ORIGIN` in Vercel Environment Variables for Production (and Preview if preview deployments need the API). Its value must be the publicly reachable backend origin, such as `https://api.example.com`, with no `/api` suffix. The Next.js rewrite sends same-origin browser requests from `/api/:path*` to `<FOODIX_API_ORIGIN>/api/:path*`. This variable is server-side and must be available during the build. Production builds fail with a clear error if it is missing. Keep the local `127.0.0.1:8081` default only for development.
+
+The Spring Boot API and its PostgreSQL database must be hosted separately and available at that URL. Verify `https://api.example.com/api/v1/health` using your actual backend host before testing the storefront. The frontend does not need database credentials or a `NEXT_PUBLIC_` API variable.
+
 ## Verification
 
 ```powershell

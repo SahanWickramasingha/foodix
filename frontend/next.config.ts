@@ -1,12 +1,15 @@
 import type { NextConfig } from "next";
 
-const nextConfig = (phase:string):NextConfig => ({
-  distDir: phase === "phase-development-server" ? ".next" : ".next-production",
+const nextConfig: NextConfig = {
   reactStrictMode: true,
   async rewrites() {
-    const origin = process.env.FOODIX_API_ORIGIN ?? "http://127.0.0.1:8081";
-    return [{ source: "/api/:path*", destination: origin + "/api/:path*" }];
+    const configuredOrigin = process.env.FOODIX_API_ORIGIN?.trim();
+    if (!configuredOrigin && process.env.NODE_ENV === "production") {
+      throw new Error("FOODIX_API_ORIGIN must be set to the public backend URL for production builds.");
+    }
+    const origin = (configuredOrigin ?? "http://127.0.0.1:8081").replace(/\/+$/, "");
+    return [{ source: "/api/:path*", destination: `${origin}/api/:path*` }];
   },
-});
+};
 
 export default nextConfig;
