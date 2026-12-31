@@ -16,15 +16,16 @@ The backend supplies current prices, availability, categories and delivery setti
 Import `SahanWickramasingha/foodix` with these project settings:
 
 - Root Directory: `frontend`
-- Framework Preset: `Next.js`
-- Build Command: `npm run build` (framework default)
-- Install Command: `npm install` (framework default; uses `package-lock.json`)
+- Framework Preset: `Next.js` (also set by `vercel.json`)
+- Build Command: `npm run build` (set by `vercel.json`)
+- Install Command: `npm ci` (set by `vercel.json`)
 - Output Directory: Next.js default (`.next`); leave the override disabled
+- Node.js Version: `22.x`
 - Production Branch: `main`
 
-Set `FOODIX_API_ORIGIN` in Vercel Environment Variables for Production (and Preview if preview deployments need the API). Its value must be the publicly reachable backend origin, such as `https://api.example.com`, with no `/api` suffix. The Next.js rewrite sends same-origin browser requests from `/api/:path*` to `<FOODIX_API_ORIGIN>/api/:path*`. This variable is server-side and must be available during the build. Production builds fail with a clear error if it is missing. Keep the local `127.0.0.1:8081` default only for development.
+Set `FOODIX_API_ORIGIN` in Vercel Environment Variables for Production (and Preview if preview deployments need the API). Its value must be the HTTPS origin of the deployed backend, with no `/api` suffix. The Next.js rewrite sends same-origin browser requests from `/api/:path*` to `<FOODIX_API_ORIGIN>/api/:path*`. This variable is server-side and must be available during the build. Production builds fail with a clear error if it is missing. Keep the local `127.0.0.1:8081` default only for development.
 
-The Spring Boot API and its PostgreSQL database must be hosted separately and available at that URL. Verify `https://api.example.com/api/v1/health` using your actual backend host before testing the storefront. The frontend does not need database credentials or a `NEXT_PUBLIC_` API variable.
+The Spring Boot API and its PostgreSQL database must be hosted separately and available at that URL. Check `<FOODIX_API_ORIGIN>/api/v1/health` using the real backend origin before testing the storefront. The frontend does not need database credentials or a `NEXT_PUBLIC_` API variable.
 
 ## Verification
 
