@@ -7,6 +7,7 @@ import SiteFooter from "@/components/layout/site-footer";
 export const metadata: Metadata = {
   title: "Foodix | Good Food, Good Mood",
   description: "A premium food ordering experience built with Next.js and Tailwind CSS.",
+  icons: { icon: "/images/brands/foodix.svg" },
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {

@@ -2,9 +2,9 @@ const assert=require('node:assert/strict'), fs=require('node:fs'), path=require(
 const origin='http://127.0.0.1:41953', profile=fs.mkdtempSync(path.join(os.tmpdir(),'foodix-photo-'));
 const server=spawn(process.execPath,['node_modules/next/dist/bin/next','start','-H','127.0.0.1','-p','41953'],{cwd:'frontend',windowsHide:true,stdio:'inherit'});
 const browser=spawn('C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe',['--headless','--disable-gpu','--disable-background-networking','--no-first-run','--remote-debugging-pipe','--user-data-dir='+profile,'about:blank'],{windowsHide:true,stdio:['ignore','ignore','ignore','pipe','pipe']});
-let sessionId,n=0,buf='';const pending=new Map(), externalImages=new Set();
+let sessionId,n=0,buf='';const pending=new Map();
 browser.stdio[4].setEncoding('utf8');
-browser.stdio[4].on('data',data=>{buf+=data;let i;while((i=buf.indexOf('\0'))>=0){const m=JSON.parse(buf.slice(0,i));buf=buf.slice(i+1);if(m.method==='Network.requestWillBeSent' && m.params.type==='Image' && !m.params.request.url.startsWith(origin+'/'))externalImages.add(m.params.request.url);if(pending.has(m.id)){const [ok,fail]=pending.get(m.id);pending.delete(m.id);m.error?fail(Error(m.error.message)):ok(m.result);}}});
+browser.stdio[4].on('data',data=>{buf+=data;let i;while((i=buf.indexOf('\0'))>=0){const m=JSON.parse(buf.slice(0,i));buf=buf.slice(i+1);if(pending.has(m.id)){const [ok,fail]=pending.get(m.id);pending.delete(m.id);m.error?fail(Error(m.error.message)):ok(m.result);}}});
 function send(method,params={}){return new Promise((ok,fail)=>{const id=++n;pending.set(id,[ok,fail]);browser.stdio[3].write(JSON.stringify({id,method,params,sessionId})+'\0')})}
 async function run(expression){const r=await send('Runtime.evaluate',{expression,awaitPromise:true,returnByValue:true});if(r.exceptionDetails)throw Error(r.exceptionDetails.exception?.description||r.exceptionDetails.text);return r.result.value;}
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
@@ -38,7 +38,7 @@ for(const [width,height,cols] of [[375,812,1],[1100,800,3],[1440,960,4],[412,915
   await until("location.hash==="+JSON.stringify(hash));
   await until("(()=>{const y=document.querySelector("+JSON.stringify(hash)+").getBoundingClientRect().top;const floor="+(mobile?"document.querySelector('input[type=search]').closest('label').parentElement.getBoundingClientRect().bottom":"document.querySelector('header').getBoundingClientRect().bottom")+";return y>=floor-2&&y<innerHeight})()");
  }
- assert.deepEqual(await run("(async()=>{const imgs=[...document.querySelectorAll('article img')];for(const img of imgs)img.loading='eager';await Promise.all(imgs.map(x=>x.decode()));return [imgs.length,new Set(imgs.map(i=>i.currentSrc)).size,imgs.every(i=>i.alt.length>8&&i.naturalWidth>0)]})()"),[125,125,true]);
+ assert.deepEqual(await run("(async()=>{const imgs=[...document.querySelectorAll('article img')];for(const img of imgs)img.loading='eager';await Promise.all(imgs.map(x=>x.decode()));return [imgs.length,new Set(imgs.map(i=>i.currentSrc)).size,imgs.every(i=>i.currentSrc.startsWith("+JSON.stringify(origin+'/images/menu/')+")&&i.alt.length>8&&i.naturalWidth>0)]})()"),[125,125,true]);
  await search('nonexistent-dish-xyz');await until("document.querySelectorAll('article').length===0");await run("[...document.querySelectorAll('button')].find(b=>b.textContent==='Clear search').click()");await until("document.querySelectorAll('article').length===125");
  await search('Chicken Kottu');await until("document.querySelectorAll('article').length===1");await run("document.querySelector('article button').click()");await go('/cart');
  await until("document.body.innerText.includes('Chicken Kottu') && document.body.innerText.match(/LKR\\s*1,290/)");
@@ -94,5 +94,55 @@ for(const [width,height,cols] of [[375,812,1],[1100,800,3],[1440,960,4],[412,915
  }
  console.log(width+'px passed: 15 jumps, search/reset, cart ID and price, 125 decoded local images');
 }
-assert.deepEqual([...externalImages],[]);console.log('No external dish-image requests. Four responsive column-count checks passed.');
+for(const [width,height,mobile] of [[375,812,true],[1440,900,false]]){
+ await send('Emulation.setDeviceMetricsOverride',{width,height,deviceScaleFactor:1,mobile});
+ for(const [slug,name,logo,color] of [
+  ['second-demo','DEV ONLY - Spice Corner','spice-corner.svg','#ffd166'],
+  ['third-demo','DEV ONLY - Garden Table','garden-table.svg','#62d6a8']]){
+  await go('/r/'+slug);
+  await until("document.querySelectorAll('article').length===2 && document.querySelector('header')?.textContent.includes("+JSON.stringify(name)+")");
+  assert(await run("document.documentElement.scrollWidth<=innerWidth"));
+  assert.equal(await run("document.title"),name);
+  assert.equal(await run("getComputedStyle(document.documentElement).getPropertyValue('--brand-primary').trim()"),color);
+  assert(await run("document.querySelector('link[rel=icon]')?.href.includes("+JSON.stringify(logo)+")"));
+  assert(!await run("document.querySelector('footer')?.textContent.includes('Foodix')"));
+  await go('/r/'+slug+'/menu');
+  await until("document.querySelectorAll('article').length===2");
+  assert.equal(await run("document.title"),'Menu | '+name);
+ }
+ console.log('Tenant branding and responsive layout passed at '+width+'px');
+}
+await go('/r/second-demo');
+await until("document.querySelectorAll('article').length===2");
+await until("document.querySelector('main h1')?.textContent.includes('DEV ONLY - Spice Corner')");
+await run("document.querySelector('article button').click()");
+await go('/r/second-demo/cart');
+await until("document.body.innerText.includes('DEV ONLY - Spiced rice')");
+await go('/r/third-demo/cart');
+await until("document.body.innerText.includes('Your cart is empty.')");
+assert(!await run("document.body.innerText.includes('DEV ONLY - Spiced rice')"));
+await go('/r/third-demo');
+await until("document.querySelectorAll('article').length===2");
+await run("document.querySelector('article button').click()");
+await go('/r/third-demo/checkout');
+await until("document.querySelector('select')?.value==='DEV ONLY - North'");
+await run("(()=>{const el=document.querySelector('textarea');Object.getOwnPropertyDescriptor(Object.getPrototypeOf(el),'value').set.call(el,'DEV ONLY scoped check');el.dispatchEvent(new Event('input',{bubbles:true}));})()");
+await run("(()=>{const el=document.querySelector('input[type=tel]');Object.getOwnPropertyDescriptor(Object.getPrototypeOf(el),'value').set.call(el,'0000000000');el.dispatchEvent(new Event('input',{bubbles:true}));})()");
+await run("document.querySelector('main form button').click()");
+await until("document.querySelector('main form button')?.textContent==='Confirm COD order'");
+assert(await run("document.body.innerText.includes('DEV ONLY - Garden bowl') && document.body.innerText.includes('DEV ONLY - North')"));
+await go('/r/second-demo/cart');
+await until("document.body.innerText.includes('DEV ONLY - Spiced rice')");
+assert.equal((await fetch(origin+'/r/missing')).status,404);
+console.log('Scoped storefront menus, cart isolation and tenant-specific COD quote passed.');
+await go('/login');
+await run("(()=>{for(const [name,value] of [['username','second-owner'],['password',"+JSON.stringify(fs.readFileSync('backend/.local/second-owner.password','utf8').trim())+"]]){const el=document.querySelector('input[name='+name+']');Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set.call(el,value);el.dispatchEvent(new Event('input',{bubbles:true}));}document.querySelector('form').requestSubmit()})()");
+await until("location.pathname==='/staff' && document.querySelector('#restaurant-settings input')?.value==='DEV ONLY - Spice Corner'");
+for(const [width,height,mobile] of [[375,812,true],[1440,900,false]]){
+ await send('Emulation.setDeviceMetricsOverride',{width,height,deviceScaleFactor:1,mobile});
+ assert(await run("document.documentElement.scrollWidth<=innerWidth"));
+ assert.equal(await run("document.querySelector('#restaurant-settings input')?.value"),'DEV ONLY - Spice Corner');
+}
+console.log('Owner restaurant settings layout passed at 375px and 1440px');
+console.log('All dish images use local menu URLs. Four responsive column-count checks passed.');
 })().catch(e=>{console.error(e);process.exitCode=1;}).finally(()=>{clearTimeout(timeout);server.kill();browser.kill();});

@@ -1,9 +1,13 @@
-const lkr = new Intl.NumberFormat("en-LK", {
-  style: "currency",
-  currency: "LKR",
-  currencyDisplay: "code",
-  minimumFractionDigits: 0,
-  maximumFractionDigits: 2,
-});
+const formatters = new Map<string, Intl.NumberFormat>();
 
-export const formatPrice = (priceMinor: number) => lkr.format(priceMinor / 100);
+export function formatPrice(priceMinor: number, currency = "LKR") {
+  let formatter = formatters.get(currency);
+  if (!formatter) {
+    formatter = new Intl.NumberFormat("en-LK", {
+      style: "currency", currency, currencyDisplay: "code",
+      minimumFractionDigits: 0, maximumFractionDigits: 2,
+    });
+    formatters.set(currency, formatter);
+  }
+  return formatter.format(priceMinor / 100);
+}

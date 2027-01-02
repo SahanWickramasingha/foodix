@@ -3,7 +3,7 @@ export type FoodItem = {
   name: string;
   category: string;
   priceMinor: number;
-  currency: "LKR";
+  currency: string;
   available: boolean;
   image?: string;
   imageAlt?: string;
@@ -11,7 +11,7 @@ export type FoodItem = {
 
 export type RestaurantCatalog = {
   restaurantId: string;
-  currency: "LKR";
+  currency: string;
   deliveryFeeMinor: number | null;
   featuredIds: number[];
   comboCategory: string;

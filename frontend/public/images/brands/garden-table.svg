@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Garden Table">
+  <rect width="64" height="64" rx="16" fill="#0d2730"/>
+  <path d="M15 43c0-18 9-29 35-31-1 28-13 39-29 39-4 0-6-3-6-8Z" fill="#62d6a8"/>
+  <path d="M18 47c8-10 17-17 30-26" fill="none" stroke="#0d2730" stroke-width="4" stroke-linecap="round"/>
+</svg>

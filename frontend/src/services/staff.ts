@@ -6,6 +6,9 @@ export type Settings = {
   openingHours: string; pickupAddress: string; pickupEnabled: boolean; prepMinutes: number;
   deliveryAreas: { name: string; feeMinor: number }[];
 };
+export type OwnerRestaurant = Settings & {
+  name: string; logo: string; primaryColor: string; secondaryColor: string; address: string;
+};
 export const nextStatus = { NEW: "ACCEPTED", ACCEPTED: "PREPARING", PREPARING: "READY", READY: "OUT_FOR_DELIVERY", OUT_FOR_DELIVERY: "COMPLETED" } as const;
 export type Order = { id: number; reference: string; status: keyof typeof nextStatus | "COMPLETED"; items: string; totalMinor: number;
   cashStatus:string; address?:string; phone?:string; area?:string };
@@ -18,6 +21,10 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
       400: "Check the values and try again.", 401: "Sign-in failed. Check your username and password.",
       403: "Access denied. Sign in again.", 409: "This order has already changed. Refresh the queue."
     };
+    if (response.status === 400) {
+      const problem = await response.json().catch(() => null);
+      if (problem?.detail) throw new Error(problem.detail);
+    }
     throw new Error(messages[response.status] ?? "Request failed. Please try again.");
   }
   return response.status === 204 ? undefined as T : response.json();
@@ -39,6 +46,8 @@ export const staffApi = {
   dishes: () => request<FoodItem[]>("owner/dishes"),
   settings: () => request<Settings>("owner/settings"),
   saveSettings: (settings: Settings) => write("owner/settings", "PUT", settings),
+  restaurant: () => request<OwnerRestaurant>("owner/restaurant"),
+  saveRestaurant: (restaurant: OwnerRestaurant) => write("owner/restaurant", "PUT", restaurant),
   saveDish: (id: number, priceMinor: number, available: boolean, name: string, category: string) => write("owner/dishes/" + id, "PUT", { priceMinor, available, name, category }),
   orders: () => request<Order[]>("staff/orders"),
   addDish: (name:string,category:string,priceMinor:number,imageDishId:number) =>

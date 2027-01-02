@@ -6,8 +6,10 @@ import { CartLine, FoodItem } from "@/types/food";
 import { catalog } from "@/data/menu";
 
 let currentMenu: FoodItem[] = [];
+let currentRestaurantId = catalog.restaurantId;
 
 type CartState = {
+  restaurantId: string;
   notice: string;
   dismissNotice: () => void;
   items: CartLine[];
@@ -20,7 +22,7 @@ type CartState = {
 
 type SavedCart = { items: CartLine[]; notice: string; restaurantId: string };
 
-function restoreCart(saved: unknown, legacy = false): SavedCart {
+function restoreCart(saved: unknown, restaurantId: string, legacy = false): SavedCart {
   const cart = saved as Partial<SavedCart> | undefined;
   const items: CartLine[] = [];
   let removed = false;
@@ -29,7 +31,7 @@ function restoreCart(saved: unknown, legacy = false): SavedCart {
     const previous = line?.food;
     const biryani = legacy && previous?.id === 3 && previous.name === "Chicken Biryani";
     const id = biryani ? 1021 : previous?.id;
-    const belongs = legacy ? biryani : cart?.restaurantId === catalog.restaurantId;
+    const belongs = legacy ? restaurantId === catalog.restaurantId && biryani : cart?.restaurantId === restaurantId;
     const food = belongs && currentMenu.find(item => item.id === id && item.available);
     if (!food || !Number.isSafeInteger(line.quantity) || line.quantity < 1) {
       removed = true;
@@ -39,13 +41,14 @@ function restoreCart(saved: unknown, legacy = false): SavedCart {
     items.push({ food, quantity: line.quantity });
   }
   const updates = [removed && "Items no longer on the menu were removed.", repriced && "Cart prices were updated."];
-  return { items, restaurantId: catalog.restaurantId, notice: updates.filter(Boolean).join(" ") || (typeof cart?.notice === "string" ? cart.notice : "") };
+  return { items, restaurantId, notice: updates.filter(Boolean).join(" ") || (typeof cart?.notice === "string" ? cart.notice : "") };
 }
 
 export const useCartStore = create<CartState>()(
   persist(
     (set) => ({
       items: [],
+      restaurantId: catalog.restaurantId,
       notice: "",
       dismissNotice: () => set({ notice: "" }),
       addItem: (food) =>
@@ -82,16 +85,19 @@ export const useCartStore = create<CartState>()(
       name: "foodix-cart",
       version: 1,
       skipHydration: true,
-      partialize: ({ items, notice }): SavedCart => ({ items, notice, restaurantId: catalog.restaurantId }),
-      migrate: (saved, version) => restoreCart(saved, version === 0),
-      merge: (saved, current) => ({ ...current, ...restoreCart(saved) }),
+      partialize: ({ items, notice, restaurantId }): SavedCart => ({ items, notice, restaurantId }),
+      migrate: (saved, version) => restoreCart(saved, currentRestaurantId, version === 0),
+      merge: (saved, current) => ({ ...current, ...restoreCart(saved, currentRestaurantId) }),
     },
   ),
 );
 
-export function reconcileCatalog(foods: FoodItem[]) {
+export async function reconcileCatalog(foods: FoodItem[], restaurantId: string) {
+  const switched = currentRestaurantId !== restaurantId;
+  currentRestaurantId = restaurantId;
   currentMenu = foods;
-  if (!useCartStore.persist.hasHydrated()) useCartStore.persist.rehydrate();
-  const { items, notice } = useCartStore.getState();
-  useCartStore.setState(restoreCart({ items, notice, restaurantId: catalog.restaurantId }));
+  if (switched) useCartStore.persist.setOptions({ name: restaurantId === catalog.restaurantId ? "foodix-cart" : `foodix-cart-${restaurantId}` });
+  if (switched || !useCartStore.persist.hasHydrated()) await useCartStore.persist.rehydrate();
+  const { items, notice, restaurantId: savedRestaurantId } = useCartStore.getState();
+  useCartStore.setState(restoreCart({ items, notice, restaurantId: savedRestaurantId }, restaurantId));
 }

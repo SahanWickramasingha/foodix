@@ -20,9 +20,9 @@ export default function StaffPage() {
   }, []);
   useEffect(() => {
     if (!staff) return;
-    void refresh();
+    const initial = setTimeout(refresh, 0);
     const timer = setInterval(refresh, 15000);
-    return () => clearInterval(timer);
+    return () => { clearTimeout(initial); clearInterval(timer); };
   }, [staff]);
   async function advance(order: Order) {
     setSaving(true);
@@ -52,6 +52,9 @@ export default function StaffPage() {
       </article>)}
       <p role="status">{message}</p>
     </section>
-    {!kitchen && <OwnerControls/>}
+    {!kitchen && <><nav aria-label="Owner sections" className="flex flex-wrap gap-4 py-2 text-sm font-bold">
+      <a href="#menu-management" className="text-orange-400 underline">Menu management</a>
+      <a href="#restaurant-settings" className="text-orange-400 underline">Restaurant settings</a>
+    </nav><OwnerControls/></>}
   </section>;
 }

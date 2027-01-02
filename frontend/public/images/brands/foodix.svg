@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Foodix">
+  <rect width="64" height="64" rx="16" fill="#050505"/>
+  <path d="M12 33h40c-1 12-9 19-20 19S13 45 12 33Z" fill="#ff7a00"/>
+  <path d="M18 29h28M25 14c-5 5 5 7 0 12m14-12c-5 5 5 7 0 12" fill="none" stroke="#ff9a22" stroke-width="4" stroke-linecap="round"/>
+</svg>

@@ -9,6 +9,8 @@
   min-height: 70vh;
 }
 
+:global(html[data-tenant-brand]) .page { --menu-accent: var(--brand-primary); }
+
 .shell {
   max-width: 1560px;
   margin: auto;
@@ -57,6 +59,8 @@
   .sidebar a:hover { background: #f0ebe2; }
   .sidebar a[aria-current] { background: #241e18; color: #fff8ee; font-weight: 750; }
   .sidebar a[aria-current] small { color: #ffb676; }
+  :global(html[data-tenant-brand]) .sidebar a[aria-current] { background: var(--menu-accent); color: #111; }
+  :global(html[data-tenant-brand]) .sidebar a[aria-current] small { color: #111; }
   .sidebar small { font-size: 11px; color: #70685e; font-variant-numeric: tabular-nums; }
   .sections { grid-column: 2; grid-row: 2; }
   .cards { grid-template-columns: repeat(3, minmax(0, 1fr)); }

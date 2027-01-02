@@ -2,9 +2,11 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Menu, Search, ShoppingCart, UtensilsCrossed, X } from "lucide-react";
+import { Menu, Search, ShoppingCart, X } from "lucide-react";
 import { useMemo, useState } from "react";
 import { useCartStore } from "@/store/cart-store";
+import { useLiveFoods } from "@/components/menu/live-catalog";
+import BrandLogo from "./brand-logo";
 
 const nav = [
   ["Home", "/"],
@@ -16,24 +18,27 @@ const nav = [
 
 export default function SiteHeader() {
   const pathname = usePathname();
+  const { basePath, restaurant, slug } = useLiveFoods();
+  const links = (slug ? nav.slice(0, 2) : nav).map(([label, href]) => [label, basePath + (href === "/" ? "" : href)] as const);
   const [open, setOpen] = useState(false);
   const items = useCartStore((s) => s.items);
+  const cartRestaurantId = useCartStore((s) => s.restaurantId);
   const notice = useCartStore((s) => s.notice);
   const dismissNotice = useCartStore((s) => s.dismissNotice);
-  const count = useMemo(() => items.reduce((sum, line) => sum + line.quantity, 0), [items]);
+  const count = useMemo(() => restaurant?.id === cartRestaurantId ? items.reduce((sum, line) => sum + line.quantity, 0) : 0, [items,cartRestaurantId,restaurant]);
 
   return (
-    <header className="sticky top-0 z-50 border-b border-white/[0.06] bg-[#050505]/95 backdrop-blur-xl">
+    <header className="brand-header sticky top-0 z-50 border-b border-white/[0.06] bg-[#050505]/95 backdrop-blur-xl">
       <div className="container-shell flex h-[72px] items-center justify-between">
-        <Link href="/" className="flex items-center gap-2.5 font-black tracking-tight">
+        <Link href={basePath || "/"} className="flex items-center gap-2.5 font-black tracking-tight">
           <span className="grid h-9 w-9 place-items-center text-orange-500">
-            <UtensilsCrossed size={23} strokeWidth={2.6} />
+            <BrandLogo logo={restaurant?.logo} name={restaurant?.name ?? "Foodix"} size={23} />
           </span>
-          <span className="text-xl">Food<span className="text-orange-500">ix</span></span>
+          <span className="text-xl">{restaurant?.name ?? (slug ? "Restaurant" : "Foodix")}</span>
         </Link>
 
         <nav className="hidden items-center gap-8 lg:flex">
-          {nav.map(([label, href]) => {
+          {links.map(([label, href]) => {
             const active = pathname === href;
             return (
               <Link
@@ -49,10 +54,10 @@ export default function SiteHeader() {
         </nav>
 
         <div className="flex items-center gap-1.5 sm:gap-2">
-          <Link href="/menu" className="hidden h-9 w-9 place-items-center rounded-lg text-zinc-200 transition hover:bg-white/[0.05] hover:text-orange-400 sm:grid">
+          <Link href={`${basePath}/menu`} className="hidden h-9 w-9 place-items-center rounded-lg text-zinc-200 transition hover:bg-white/[0.05] hover:text-orange-400 sm:grid">
             <Search size={18} />
           </Link>
-          <Link href="/cart" className="relative grid h-9 w-9 place-items-center rounded-lg text-zinc-200 transition hover:bg-white/[0.05] hover:text-orange-400">
+          <Link href={`${basePath}/cart`} className="relative grid h-9 w-9 place-items-center rounded-lg text-zinc-200 transition hover:bg-white/[0.05] hover:text-orange-400">
             <ShoppingCart size={18} />
             {count > 0 && <span className="absolute -right-1 -top-1 min-w-[18px] rounded-full bg-orange-500 px-1 text-center text-[10px] font-black leading-[18px] text-black">{count}</span>}
           </Link>
@@ -69,7 +74,7 @@ export default function SiteHeader() {
       {open && (
         <div className="border-t border-white/5 bg-[#080808] lg:hidden">
           <div className="container-shell grid gap-1 py-3">
-            {nav.map(([label, href]) => (
+            {links.map(([label, href]) => (
               <Link key={href} href={href} onClick={() => setOpen(false)} className="rounded-xl px-3 py-3 text-sm font-semibold text-zinc-300 hover:bg-white/5 hover:text-orange-400">
                 {label}
               </Link>

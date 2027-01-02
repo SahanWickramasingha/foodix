@@ -9,8 +9,8 @@ import styles from "./menu-browser.module.css";
 import { useLiveFoods } from "./live-catalog";
 
 export default function MenuBrowser() {
-  const { foods, message } = useLiveFoods();
-  const categories = Array.from(new Set([...catalog.categories, ...foods.map(food => food.category)]));
+  const { foods, message, restaurant, slug } = useLiveFoods();
+  const categories = Array.from(new Set([...(slug ? [] : catalog.categories), ...foods.map(food => food.category)]));
   const sections = categories.map(name => ({
     name,
     id: name.toLowerCase().replace(/[^a-z0-9]+/g, "-"),
@@ -66,7 +66,7 @@ export default function MenuBrowser() {
   return <div className={styles.page} ref={page}>
     <div className={styles.shell}>
       <div className={styles.intro}>
-        <h1>Food<span>ix</span> Menu</h1>
+        <h1>{slug ? restaurant?.name ?? "Restaurant" : <>Food<span>ix</span></>} Menu</h1>
         <span role="status">{count} {count === 1 ? "dish" : "dishes"}</span>
       </div>
       <div className={styles.controls} ref={controls}>

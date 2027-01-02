@@ -9,7 +9,11 @@ npm run dev
 
 Open http://localhost:3000/menu. The default API origin is http://127.0.0.1:8081. To change it, copy .env.example to .env.local, set FOODIX_API_ORIGIN, and restart Next.js.
 
+The original Foodix routes remain available. Development storefronts are at `/r/second-demo` and `/r/third-demo`; each has scoped `/menu`, `/cart` and `/checkout` routes. The browser test also verifies tenant-specific menus, cart isolation and a scoped COD quote.
+
 The backend supplies current prices, availability, categories and delivery settings. The original catalog and its 125 local WebP images retain stable dish IDs. The photo register is in ../docs/menu-photos.csv.
+
+Owners sign in at `/login` and open `/staff#restaurant-settings` to manage branding, contact details, delivery rules and pickup preparation. Tenant storefronts display the restaurant name and logo in the header and footer, use its colors for accents and background, and set the browser title and favicon from the restaurant configuration. The original Foodix pages retain their layout and branding.
 
 ## Vercel deployment
 

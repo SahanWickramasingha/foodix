@@ -1,19 +1,19 @@
 "use client";
 
 import { FormEvent, useEffect, useState } from "react";
-import { staffApi, Settings } from "@/services/staff";
+import { staffApi } from "@/services/staff";
 import type { FoodItem } from "@/types/food";
+import OwnerRestaurantSettings from "./owner-restaurant-settings";
 
 export default function OwnerControls() {
   const [dishes, setDishes] = useState<FoodItem[]>([]);
   const [selected, select] = useState(0);
-  const [settings, setSettings] = useState<Settings>();
   const [message, report] = useState("");
   const [busy, setBusy] = useState(false);
   const dish = dishes.find(item => item.id === selected);
   useEffect(() => {
-    Promise.all([staffApi.dishes(), staffApi.settings()]).then(([rows, current]) => {
-      setDishes(rows); select(rows[0]?.id ?? 0); setSettings(current);
+    staffApi.dishes().then(rows => {
+      setDishes(rows); select(rows[0]?.id ?? 0);
     }).catch(err => report(err.message));
   }, []);
 
@@ -39,7 +39,7 @@ export default function OwnerControls() {
   }
 
   return <>
-    <section className="staff-panel">
+    <section className="staff-panel" id="menu-management">
       <h2>Menu management</h2>
       <label>Dish<select value={selected} onChange={e => select(Number(e.target.value))}>
         {dishes.map(item => <option key={item.id} value={item.id}>{item.name}</option>)}
@@ -75,28 +75,7 @@ export default function OwnerControls() {
         <label>New category name<input required maxLength={100} name="name"/></label><button disabled={busy}>Rename category</button>
       </form></details>}
     </section>
-    {settings && <form className="staff-panel" onSubmit={e => {
-      e.preventDefault(); void save(() => staffApi.saveSettings(settings), "Restaurant settings saved.");
-    }}>
-      <h2>Restaurant settings</h2>
-      <label>Daily opening hours (Colombo time, HH:mm-HH:mm, blank for closed)<input placeholder="09:00-21:00" value={settings.openingHours} onChange={e => setSettings({...settings, openingHours: e.target.value})}/></label>
-      <label>Restaurant contact<input maxLength={200} value={settings.contact ?? ""} onChange={e => setSettings({...settings, contact:e.target.value})}/></label>
-      <label>Minimum delivery subtotal (LKR)<input required type="number" min="0" max="21474836.47" step="0.01" defaultValue={(settings.minimumMinor ?? 0)/100} onChange={e => setSettings({...settings, minimumMinor:Math.round(Number(e.target.value)*100)})}/></label>
-      <label><input type="checkbox" checked={settings.pickupEnabled} onChange={e => setSettings({...settings, pickupEnabled: e.target.checked})}/> Enable pickup</label>
-      <label>Pickup address<input required={settings.pickupEnabled} maxLength={500} value={settings.pickupAddress} onChange={e => setSettings({...settings, pickupAddress: e.target.value})}/></label>
-      <label>Preparation time (minutes)<input type="number" min={settings.pickupEnabled ? 1 : 0} max="1440" required value={settings.prepMinutes} onChange={e => setSettings({...settings, prepMinutes: Number(e.target.value)})}/></label>
-      <h3>Delivery areas and fees</h3>
-      {settings.deliveryAreas.map((area, index) => <fieldset key={index}>
-        <label>Area name<input required maxLength={100} value={area.name} onChange={e => setSettings({...settings,
-          deliveryAreas: settings.deliveryAreas.map((a,i) => i === index ? {...a, name:e.target.value} : a)})}/></label>
-        <label>Fee (LKR)<input required type="number" min="0" max="21474836.47" step="0.01" defaultValue={area.feeMinor / 100}
-          key={settings.deliveryAreas.length + "-" + index} onChange={e => setSettings({...settings,
-            deliveryAreas: settings.deliveryAreas.map((a,i) => i === index ? {...a, feeMinor:Math.round(Number(e.target.value)*100)} : a)})}/></label>
-        <button type="button" onClick={() => setSettings({...settings, deliveryAreas: settings.deliveryAreas.filter((_,i) => i !== index)})}>Remove area</button>
-      </fieldset>)}
-      <button type="button" onClick={() => setSettings({...settings, deliveryAreas:[...settings.deliveryAreas,{name:"",feeMinor:0}]})}>Add area</button>
-      <button disabled={busy}>Save settings</button>
-    </form>}
+    <OwnerRestaurantSettings />
     <p role="status">{message}</p>
   </>;
 }

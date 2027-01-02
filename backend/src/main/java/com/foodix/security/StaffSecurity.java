@@ -7,6 +7,7 @@ import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.core.userdetails.*;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.http.HttpMethod;
 
 @Configuration
 public class StaffSecurity {
@@ -26,6 +27,10 @@ public class StaffSecurity {
         return http.authorizeHttpRequests(auth -> auth
                 .requestMatchers("/api/v1/health", "/api/v1/foods", "/api/v1/csrf").permitAll()
                 .requestMatchers("/api/v1/checkout/**").permitAll()
+                .requestMatchers(HttpMethod.GET, "/api/v1/restaurants/*", "/api/v1/restaurants/*/foods",
+                    "/api/v1/restaurants/*/checkout/areas", "/api/v1/restaurants/*/checkout/restaurant").permitAll()
+                .requestMatchers(HttpMethod.POST, "/api/v1/restaurants/*/checkout/quote",
+                    "/api/v1/restaurants/*/checkout/orders").permitAll()
                 .requestMatchers("/api/v1/owner/**").hasRole("OWNER")
                 .requestMatchers("/api/v1/kitchen/**").hasRole("KITCHEN")
                 .requestMatchers("/api/v1/staff/**").hasAnyRole("OWNER", "KITCHEN")

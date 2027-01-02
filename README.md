@@ -14,7 +14,13 @@ npm run dev
 
 Open [the menu](http://localhost:3000/menu) or [staff sign-in](http://localhost:3000/login). The Next.js server proxies API requests to Spring Boot on port 8081. The development script starts PostgreSQL on port 55438.
 
-The local development usernames are `owner` and `kitchen`. The startup script creates their passwords in `backend/.local/owner.password` and `backend/.local/kitchen.password`. The dev profile also creates a second restaurant for isolation checks and a DEV-001 kitchen fixture.
+Restaurant storefronts use `/r/{slug}` with scoped menu, cart and checkout routes. Existing Foodix URLs continue to use the `foodix` restaurant. The backend resolves each public slug to an active restaurant before reading the menu or calculating a COD quote. It uses the signed-in staff account to scope owner and kitchen data. Restaurant IDs in browser requests cannot select another tenant; carts and pending COD submissions are stored separately by restaurant. Flyway V6 adds restaurant identity and branding without changing existing Foodix IDs or orders.
+
+Owners can edit their restaurant's name, logo URL, brand colors, contact, address, daily hours, delivery areas and fees, minimum delivery subtotal, and pickup preparation settings in the **Restaurant settings** section of `/staff`. Changes are scoped to the signed-in owner's restaurant. Tenant storefront headers, footers, titles, favicon and accent colors reflect these settings; Foodix defaults remain available when a logo or color is not configured.
+
+The local development usernames are `owner`, `kitchen`, and `second-owner`. The startup script creates their passwords in `backend/.local/<username>.password`. The dev profile also creates `second-demo` and `third-demo` storefronts with distinct branding, menus, prices and delivery rules, plus a DEV-001 kitchen fixture. These accounts and sample restaurants exist only in the development profile.
+
+For a clean local regression run, use `powershell -NoProfile -ExecutionPolicy Bypass -File .\backend\dev.ps1 -Verify`, then `npm run lint`, `npx tsc --noEmit`, and `npm run build` from `frontend`. With the development backend running, `node .foodix-refresh/browser.cjs --cod` checks customer and staff flows at mobile, tablet and desktop widths and creates a local test COD order. The backend verification script creates and removes a separate test database.
 
 ## Pilot behavior
 

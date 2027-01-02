@@ -1,6 +1,7 @@
 "use client";
 
 import type { PointerEvent } from "react";
+import Image from "next/image";
 
 export default function HeroFoodVisual() {
   const handlePointerMove = (event: PointerEvent<HTMLDivElement>) => {
@@ -33,9 +34,11 @@ export default function HeroFoodVisual() {
 
       <div className="hero-parallax-stage absolute -inset-[5%]">
         <div className="hero-image-breathe relative h-full w-full">
-          <img
+          <Image
             src="/images/hero/grilled-chicken-bowl.png"
             alt="Grilled chicken pasta bowl"
+            fill
+            sizes="100vw"
             className="hero-food-image h-full w-full object-cover object-center"
             draggable={false}
           />

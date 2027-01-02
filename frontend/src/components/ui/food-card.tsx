@@ -21,7 +21,7 @@ export default function FoodCard({ food, light = false, eager = false }: { food:
       <div className="flex grow flex-col gap-3 p-3 sm:p-4">
         <h3 className="grow text-base font-bold leading-tight tracking-tight sm:text-lg">{food.name}</h3>
         <div className="flex flex-wrap items-center justify-between gap-1">
-          <strong className="whitespace-nowrap text-sm tabular-nums">{formatPrice(food.priceMinor)}</strong>
+          <strong className="whitespace-nowrap text-sm tabular-nums">{formatPrice(food.priceMinor,food.currency)}</strong>
           <button type="button" disabled={!food.available} aria-label={`Add ${food.name} to cart`} onClick={() => add(food)}
             className="inline-flex min-h-11 items-center justify-center gap-1 rounded-full bg-orange-500 px-3 text-sm font-bold text-black hover:bg-orange-400 disabled:bg-stone-300">
             {food.available && <Plus size={15} aria-hidden="true" />}{food.available ? "Add" : "Sold out"}
